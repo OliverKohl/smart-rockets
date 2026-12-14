@@ -1,0 +1,65 @@
+name = "Gates"
+width = 1600.0
+height = 900.0
+par_time = 22.0
+max_time = 50.0
+fuel = 100.0
+
+[start]
+x = 160.0
+y = 670.0
+
+[pad]
+x = 1440.0
+y = 720.0
+w = 140.0
+
+[[obstacles]]
+kind = "wall"
+x = 160.0
+y = 820.0
+w = 220.0
+h = 160.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1440.0
+y = 816.0
+w = 220.0
+h = 168.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 760.0
+y = 650.0
+w = 80.0
+h = 500.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[capsules]]
+x = 1000.0
+y = 650.0
+
+[[checkpoints]]
+x = 500.0
+y = 420.0
+r = 46.0
+
+[[checkpoints]]
+x = 1060.0
+y = 250.0
+r = 46.0

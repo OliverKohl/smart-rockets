@@ -1,0 +1,24 @@
+# Flight plan training (type A): a blind sequence for exactly one level (textbook mode).
+[run]
+kind = "flightplan"
+name = "flightplan"
+seed = 3
+
+[level]
+file = "levels/campaign/01_first_flight.toml"
+
+[flightplan]
+segments = 100
+horizon_growth = true
+horizon_start_fraction = 0.25
+horizon_growth_generations = 40
+
+[ga]
+islands = 4
+island_size = 75
+generations = 150
+elite_count = 3
+block_size = 3          # crossover cuts only at segment borders (3 genes = 1 segment)
+mutation_rate_genes = 4.0
+migration_interval = 5
+stagnation_generations = 30

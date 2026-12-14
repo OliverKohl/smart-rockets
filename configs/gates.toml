@@ -1,0 +1,14 @@
+# Quality gates: thresholds a champion must pass before it is promoted.
+[autopilot]
+min_test_landing_rate = 0.70
+min_test_landing_rate_lower_bound = 0.60
+min_test_mean_score = 500.0
+min_improvement = 0.05
+must_beat_random_search = true
+random_search_margin = 0.0
+min_convergence_gain = 0.0
+max_regression = 0.05
+
+[flightplan]
+min_score = 1000.0
+min_convergence_gain = 0.0

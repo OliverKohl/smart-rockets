@@ -1,0 +1,83 @@
+name = "Windy Canyon"
+width = 1600.0
+height = 900.0
+par_time = 24.0
+max_time = 55.0
+fuel = 100.0
+
+[start]
+x = 160.0
+y = 690.0
+
+[pad]
+x = 1440.0
+y = 700.0
+w = 140.0
+
+[[obstacles]]
+kind = "wall"
+x = 160.0
+y = 830.0
+w = 220.0
+h = 140.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1440.0
+y = 806.0
+w = 220.0
+h = 188.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 600.0
+y = 680.0
+w = 80.0
+h = 440.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1000.0
+y = 215.0
+w = 80.0
+h = 430.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[capsules]]
+x = 600.0
+y = 230.0
+
+[[capsules]]
+x = 1000.0
+y = 640.0
+
+[[capsules]]
+x = 800.0
+y = 430.0
+
+[[wind]]
+x = 800.0
+y = 450.0
+w = 500.0
+h = 800.0
+fx = 42.0
+fy = 0.0

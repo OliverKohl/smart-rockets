@@ -1,0 +1,95 @@
+name = "Laser Corridor"
+width = 1600.0
+height = 900.0
+par_time = 24.0
+max_time = 55.0
+fuel = 100.0
+
+[start]
+x = 160.0
+y = 710.0
+
+[pad]
+x = 1440.0
+y = 740.0
+w = 140.0
+
+[[obstacles]]
+kind = "wall"
+x = 160.0
+y = 840.0
+w = 220.0
+h = 120.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1440.0
+y = 826.0
+w = 220.0
+h = 148.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 700.0
+y = 210.0
+w = 80.0
+h = 420.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "laser"
+x = 600.0
+y = 640.0
+w = 14.0
+h = 320.0
+amp_x = 0.0
+amp_y = 0.0
+period = 3.0
+phase = 0.0
+duty = 0.5
+
+[[obstacles]]
+kind = "laser"
+x = 1000.0
+y = 600.0
+w = 14.0
+h = 360.0
+amp_x = 0.0
+amp_y = 0.0
+period = 3.0
+phase = 0.5
+duty = 0.5
+
+[[obstacles]]
+kind = "wall"
+x = 1200.0
+y = 710.0
+w = 80.0
+h = 380.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[capsules]]
+x = 850.0
+y = 700.0
+
+[[capsules]]
+x = 1200.0
+y = 200.0

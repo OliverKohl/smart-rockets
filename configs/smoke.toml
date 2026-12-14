@@ -1,0 +1,25 @@
+# CI smoke test: few generations, small level sets.
+[run]
+kind = "autopilot"
+name = "smoke"
+seed = 1
+workers = 1
+
+[ga]
+islands = 2
+island_size = 24
+generations = 12
+migration_interval = 4
+novelty_weight = 0.1
+mutation_rate_genes = 2.0
+
+[eval]
+levels_per_generation = 4
+resample_every = 3
+curriculum = true
+promote_min_generations = 3
+
+[post]
+validation_levels = 10
+test_levels = 20
+random_budget = 100

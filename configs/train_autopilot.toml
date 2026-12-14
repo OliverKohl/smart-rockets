@@ -1,0 +1,41 @@
+# Autopilot training (type B): one genome trained across many levels; the computer opponent in duels.
+[run]
+kind = "autopilot"
+name = "autopilot"
+seed = 7
+workers = 0            # 0 = automatic (cores - 1, at most 8)
+
+[ga]
+islands = 4
+island_size = 50
+generations = 150
+elite_count = 2
+selection = "tournament"
+tournament_size = 3
+crossover = "sbx"
+eta_c = 15.0
+mutation = "polynomial"
+eta_m = 20.0
+mutation_rate_genes = 2.0
+self_adaptive = true
+migration_interval = 5
+migration_count = 2
+stagnation_generations = 20
+novelty_weight = 0.1
+map_elites = true
+map_elites_inject = 2
+
+[eval]
+levels_per_generation = 8
+resample_every = 5
+robust_lambda = 0.25
+train_pool = 300
+curriculum = true
+promote_threshold = 0.6
+promote_min_generations = 8
+
+[post]
+validation_levels = 40
+test_levels = 100
+random_budget = 1000
+snapshot_fractions = [0.15, 0.4]

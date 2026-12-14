@@ -1,0 +1,48 @@
+[project]
+name = "smart-rockets"
+version = "0.1.0"
+description = "Smart Rockets: Mensch gegen einen per genetischem Algorithmus trainierten Computergegner (ohne Machine Learning)."
+readme = "README.md"
+authors = [
+    { name = "Oliver Kohl", email = "inhaber@conteco.gmbh" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "numpy>=2.2",
+    "polars>=1.30",
+    "pygame-ce>=2.5.6",
+]
+
+[project.scripts]
+smart-rockets = "smart_rockets.cli:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.120",
+    "mypy>=1.14",
+    "pytest>=8.3",
+    "ruff>=0.9",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.8,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "NPY"]
+ignore = ["E501"]  # long f-strings and docstrings are formatted by ruff format only where possible
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+ignore_missing_imports = true
+plugins = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -p no:cacheprovider"
+markers = ["slow: langsam laufende Tests (Training)"]

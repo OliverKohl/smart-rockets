@@ -1,0 +1,13 @@
+# Very lenient gates for the CI smoke test only (checks the pipeline, not the quality).
+[autopilot]
+min_test_landing_rate = 0.0
+min_test_landing_rate_lower_bound = 0.0
+min_test_mean_score = 0.0
+min_improvement = -1.0
+must_beat_random_search = false
+min_convergence_gain = -1000.0
+max_regression = 1.0
+
+[flightplan]
+min_score = 0.0
+min_convergence_gain = -1000.0

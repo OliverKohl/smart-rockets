@@ -1,0 +1,141 @@
+name = "Gauntlet"
+width = 1600.0
+height = 900.0
+par_time = 32.0
+max_time = 70.0
+fuel = 100.0
+
+[start]
+x = 160.0
+y = 710.0
+
+[pad]
+x = 1440.0
+y = 760.0
+w = 140.0
+
+[[obstacles]]
+kind = "wall"
+x = 160.0
+y = 840.0
+w = 220.0
+h = 120.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1440.0
+y = 836.0
+w = 220.0
+h = 128.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 480.0
+y = 685.0
+w = 80.0
+h = 430.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 780.0
+y = 230.0
+w = 80.0
+h = 460.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1100.0
+y = 690.0
+w = 80.0
+h = 420.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "mover"
+x = 900.0
+y = 560.0
+w = 130.0
+h = 50.0
+amp_x = 110.0
+amp_y = 0.0
+period = 4.5
+phase = 0.2
+duty = 1.0
+
+[[obstacles]]
+kind = "mover"
+x = 1260.0
+y = 300.0
+w = 60.0
+h = 130.0
+amp_x = 0.0
+amp_y = 130.0
+period = 3.6
+phase = 0.6
+duty = 1.0
+
+[[obstacles]]
+kind = "laser"
+x = 650.0
+y = 650.0
+w = 14.0
+h = 300.0
+amp_x = 0.0
+amp_y = 0.0
+period = 3.2
+phase = 0.1
+duty = 0.5
+
+[[capsules]]
+x = 480.0
+y = 230.0
+
+[[capsules]]
+x = 800.0
+y = 700.0
+
+[[capsules]]
+x = 1260.0
+y = 560.0
+
+[[checkpoints]]
+x = 650.0
+y = 330.0
+r = 46.0
+
+[[checkpoints]]
+x = 1130.0
+y = 230.0
+r = 46.0
+
+[[wind]]
+x = 1200.0
+y = 450.0
+w = 300.0
+h = 800.0
+fx = -30.0
+fy = 0.0

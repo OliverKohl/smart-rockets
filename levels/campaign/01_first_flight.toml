@@ -1,0 +1,43 @@
+name = "First Flight"
+width = 1600.0
+height = 900.0
+par_time = 13.0
+max_time = 40.0
+fuel = 100.0
+
+[start]
+x = 160.0
+y = 690.0
+
+[pad]
+x = 1440.0
+y = 760.0
+w = 140.0
+
+[[obstacles]]
+kind = "wall"
+x = 160.0
+y = 830.0
+w = 220.0
+h = 140.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[obstacles]]
+kind = "wall"
+x = 1440.0
+y = 836.0
+w = 220.0
+h = 128.0
+amp_x = 0.0
+amp_y = 0.0
+period = 4.0
+phase = 0.0
+duty = 1.0
+
+[[capsules]]
+x = 800.0
+y = 580.0

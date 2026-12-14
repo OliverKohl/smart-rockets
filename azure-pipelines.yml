@@ -1,0 +1,94 @@
+# Azure DevOps pipeline: verifies the project on Linux, macOS and Windows with the same
+# wrappers a developer uses locally (run.sh / run.ps1). Optional full training run via parameter.
+trigger:
+  branches:
+    include: [main, master]
+pr:
+  branches:
+    include: ["*"]
+
+parameters:
+  - name: runFullTraining
+    displayName: Run the full training pipeline (long) and publish its report
+    type: boolean
+    default: false
+
+variables:
+  SDL_VIDEODRIVER: dummy
+  SDL_AUDIODRIVER: dummy
+  UV_CACHE_DIR: $(Pipeline.Workspace)/.uv-cache
+
+stages:
+  - stage: Verify
+    displayName: Verify (lint, types, guard, tests, smoke pipeline)
+    jobs:
+      - job: verify
+        displayName: verify
+        strategy:
+          matrix:
+            linux:
+              imageName: ubuntu-latest
+            macos:
+              imageName: macOS-latest
+            windows:
+              imageName: windows-latest
+        pool:
+          vmImage: $(imageName)
+        timeoutInMinutes: 45
+        steps:
+          - task: UsePythonVersion@0
+            displayName: Python 3.14
+            inputs:
+              versionSpec: "3.14"
+          - task: Cache@2
+            displayName: Cache uv downloads
+            inputs:
+              key: 'uv | "$(Agent.OS)" | uv.lock'
+              restoreKeys: |
+                uv | "$(Agent.OS)"
+              path: $(UV_CACHE_DIR)
+          - script: python -m pip install --upgrade uv
+            displayName: Install uv
+          - script: uv sync --frozen
+            displayName: Install dependencies (uv sync --frozen)
+          - bash: ./run.sh ci
+            displayName: CI (run.sh)
+            condition: ne(variables['Agent.OS'], 'Windows_NT')
+          - pwsh: ./run.ps1 ci
+            displayName: CI (run.ps1)
+            condition: eq(variables['Agent.OS'], 'Windows_NT')
+          - task: PublishPipelineArtifact@1
+            displayName: Publish smoke run report
+            condition: always()
+            inputs:
+              targetPath: runs/ci-smoke
+              artifact: report-$(Agent.OS)
+              publishLocation: pipeline
+
+  - stage: Train
+    displayName: Full training (manual)
+    dependsOn: Verify
+    condition: and(succeeded(), eq('${{ parameters.runFullTraining }}', 'true'))
+    jobs:
+      - job: train
+        displayName: train + evaluate + gates
+        pool:
+          vmImage: ubuntu-latest
+        timeoutInMinutes: 180
+        steps:
+          - task: UsePythonVersion@0
+            inputs:
+              versionSpec: "3.14"
+          - script: |
+              python -m pip install --upgrade uv
+              uv sync --frozen
+            displayName: Install dependencies
+          - bash: ./run.sh pipeline --config configs/train_autopilot.toml --run-id ado-$(Build.BuildId)
+            displayName: Pipeline (gates decide pass/fail; no promotion in CI)
+          - task: PublishPipelineArtifact@1
+            displayName: Publish run (report, metrics, checkpoint)
+            condition: always()
+            inputs:
+              targetPath: runs/ado-$(Build.BuildId)
+              artifact: training-run
+              publishLocation: pipeline
