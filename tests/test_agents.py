@@ -20,8 +20,8 @@ def test_keys_to_action() -> None:
     assert keys_to_action(False, True, True).tolist() == [[0.0, 0.0]]
 
 
-def test_autopilot_schema_has_32_genes() -> None:
-    assert autopilot_schema().length == 32
+def test_autopilot_schema_has_36_genes() -> None:
+    assert autopilot_schema().length == 36
 
 
 def test_autopilot_lands_easy_levels_with_a_decent_genome() -> None:
@@ -65,3 +65,45 @@ def test_evaluator_returns_consistent_result() -> None:
     while not again.finished:
         again.advance(600)
     assert np.array_equal(again.result().fitness, result.fitness)
+
+
+def test_spacetime_plan_for_dynamic_level_only() -> None:
+    """Dynamic levels get a time-indexed plan, purely static levels do not."""
+    from smart_rockets.planning.spacetime import plan_timed
+    from smart_rockets.sim.generator import generate_level
+
+    dynamic = [generate_level(seed) for seed in range(1000, 1010) if seed % 5 >= 2]
+    plans = [plan_timed(level) for level in dynamic]
+    assert any(plan is not None for plan in plans)
+    for plan in plans:
+        if plan is not None:
+            assert plan.duration > 0.0
+    static = generate_level(1000)  # difficulty 1: walls only
+    assert plan_timed(static) is None
+
+
+def test_legacy_32_gene_autopilot_still_flies() -> None:
+    """Old champions without the tracking genes must stay usable (no plan, old behaviour)."""
+    import numpy as np
+
+    from smart_rockets.agents.autopilot import (
+        AutopilotController,
+        AutopilotParams,
+        autopilot_schema,
+    )
+    from smart_rockets.ga.schema import GenomeSchema
+    from smart_rockets.planning.analysis import analyze_level
+    from smart_rockets.sim.generator import generate_level
+    from smart_rockets.sim.swarm import Swarm
+
+    full = autopilot_schema()
+    legacy = GenomeSchema(full.name, full.genes[:32])
+    genome = np.array([[(g.low + g.high) / 2 for g in legacy.genes]])
+    level = generate_level(1000)
+    analysis = analyze_level(level)
+    swarm = Swarm(level, 1, analysis)
+    controller = AutopilotController(swarm, analysis, AutopilotParams.from_genomes(legacy, genome))
+    assert controller.plan is None
+    for _ in range(200):
+        swarm.step(controller.act())
+    assert np.isfinite(swarm.x).all()

@@ -205,7 +205,9 @@ class AutopilotController:
             cps_done = sw.next_target >= len(lvl.checkpoints)
             reach_last = np.maximum(an.waypoint_reach[last], p.wp_reach)
             at_approach = cps_done & (d_app < reach_last) & p.use_plan
-            clamp = np.where(p.use_plan, np.minimum(self.waypoint_index, last - 1), self.waypoint_index)
+            clamp = np.where(
+                p.use_plan, np.minimum(self.waypoint_index, last - 1), self.waypoint_index
+            )
             self.waypoint_index = np.where(at_approach, last, clamp)
             idx = self.waypoint_index
             wp = an.waypoints[idx]

@@ -70,7 +70,7 @@ Es gibt zwei Genom-Typen:
 | Typ | Genom | Gilt für | Zweck |
 |---|---|---|---|
 | **A: Flugplan** | 100 Segmente × (Schub, Drehen, Dauer) = 300 Gene | genau ein Level | Lehrbuchfall: man sieht, wie die Evolution eine Abfolge von Befehlen „erfindet" |
-| **B: Autopilot** | 32 Gene eines regelbasierten Piloten (Abstände, Verstärkungen, Bremsprofil …) | beliebige Level | der Computergegner im Duell, trainiert über viele zufällige Level |
+| **B: Autopilot** | 36 Gene eines regelbasierten Piloten (Abstände, Verstärkungen, Bremsprofil …) | beliebige Level | der Computergegner im Duell, trainiert über viele zufällige Level |
 
 Der Autopilot nutzt klassische KI (A\*-Wegsuche auf einem Belegungsraster, acht Strahlen-
 Sensoren, Prioritätsregeln, PD-Regler). **Gelernt** werden nur seine Konstanten – das Lernen
@@ -113,6 +113,8 @@ Die CI (`azure-pipelines.yml`, **Azure DevOps**) führt auf Linux, macOS und Win
 Wrapper `run.sh ci` / `run.ps1 ci` aus: ruff, mypy (strict), guard, pytest, Kampagnen-Check und
 eine Smoke-Pipeline mit milden Gates. Per Parameter `runFullTraining` lässt sich zusätzlich das
 volle Training samt strengen Gates starten; der Bericht wird als Pipeline-Artefakt veröffentlicht.
+Mit dem Parameter `trainingPool` läuft diese Stufe wahlweise auf einem Microsoft-Agenten oder auf
+einem selbst gehosteten Pool, z. B. auf dem OpenShift-Cluster (siehe `deploy/README.md`).
 
 ## Projektstruktur
 
@@ -140,13 +142,21 @@ enthalten.
 
 ## Aktueller Stand und Grenzen
 
-* Der mitgelieferte Autopilot-Champion landet auf unbekannten Test-Leveln in rund **56 %**
-  (95-%-Intervall 46–65 %); die Zufallssuche mit gleichem Budget kommt auf 30 %. Die Gates in
-  `configs/gates.toml` verlangen inzwischen 70 % (untere Grenze 60 %): Dieses Ziel ist mit dem
-  aktuellen Autopilot nicht erreicht (ein Lauf über 800 Generationen brachte nur 57 %), neue
-  Champions werden daher derzeit nicht freigegeben. Auf den
-  Schwierigkeitsstufen 1–2 landet er meist, auf 4–5 (viele bewegliche Hindernisse und Laser)
-  noch selten. Mehr Generationen, größere Populationen oder weitere Gene verbessern das.
+* Der mitgelieferte Autopilot-Champion (Version 1, 32 Gene) landet auf unbekannten Test-Leveln in
+  rund **56 %** (95-%-Intervall 46–65 %); die Zufallssuche mit gleichem Budget kommt auf 30 %.
+  Die Gates in `configs/gates.toml` verlangen 70 % (untere Grenze 60 %). Das **Ziel ist noch nicht
+  erreicht**: Der neue Autopilot (36 Gene, folgt einem Raum-Zeit-Plan, siehe unten) kam nach 900
+  Generationen auf **64 %** (untere Grenze 54 %) und besteht die Gates daher nicht. Er wurde
+  deshalb nicht freigegeben, die Gates wurden nicht aufgeweicht. Auf den Stufen 1–3 landet er
+  meist, auf Stufe 5 (viele bewegliche Hindernisse und Laser) nur selten. Die Ursachen: der
+  Treibstoff (ca. 19 s Schweben) reicht bei langen Wartepfaden nicht, und die Lageregelung
+  schwingt bei scharfen Kurven des Plans, sodass Hindernisse gestreift werden. Mehr Generationen
+  brachten kaum noch etwas (Plateau bei 64 %); der nächste Schritt wäre ein dynamisch
+  realisierbarer Plan (Beschleunigungsgrenzen) und eine Regelung mit Vorsteuerung.
+* **Raum-Zeit-Planer** (`planning/spacetime.py`): ein A\* über (Zelle, Zeit) plant einen Flug
+  durch Wände, bewegliche Hindernisse und Laser inklusive Checkpoints und Kapseln. Der Autopilot
+  nutzt diesen Plan als Referenz (Gene `track_gain`, `lead_s`, `trust_radius`, `plan_push`);
+  Genome mit nur 32 Genen fliegen weiter ohne Plan.
 * Der Flugplan-Champion löst nur Level `01_first_flight` und ist nicht robust gegen Änderungen.
 * Bewegliche Hindernisse und Laser werden beim Planen nur über weiche Zusatzkosten und beim
   Fliegen über Sensoren berücksichtigt; Schwerkraftfelder gibt es nicht.

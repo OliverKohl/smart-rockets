@@ -32,7 +32,9 @@ RAMP_STEPS = 8  # first steps after take-off: at most 1 cell per step
 GOAL_SLOW_DISTANCE = 96.0  # slow moves close to a target (checkpoint or approach point)
 MAX_STEPS = 360
 CAPSULE_MAX_DETOUR = 110.0
-SMOOTH_WINDOW = 5
+FUEL_LIMIT_S = 17.5
+SMOOTH_WINDOWS = (5,)
+SMOOTH_TARGET_SLACK = 5.0
 
 MAX_MOVE = 2  # cells per time step (2 cells * 16 px / 0.25 s = 128 px/s along an axis)
 _MOVES = tuple(
@@ -118,7 +120,7 @@ def _search(
     step_px = CELL_SIZE * MAX_MOVE * math.sqrt(2.0)
 
     def key(k: int, r: int, c: int) -> int:
-        return (k * rows + r) * cols + c
+        return int((k * rows + r) * cols + c)
 
     start_key = key(k0, start[1], start[0])
     heap: list[tuple[float, int, int, int, int]] = [
@@ -202,6 +204,47 @@ def _segment_targets(
     return ordered
 
 
+def _smooth(raw: FloatArray, window: int) -> FloatArray:
+    if window <= 1 or len(raw) <= window:
+        return raw
+    half = window // 2
+    padded = np.concatenate([np.repeat(raw[:1], half, 0), raw, np.repeat(raw[-1:], half, 0)])
+    kernel = np.ones(window) / window
+    smooth = np.stack([np.convolve(padded[:, d], kernel, mode="valid") for d in range(2)], axis=1)
+    smooth[0], smooth[-1] = raw[0], raw[-1]
+    return smooth
+
+
+def _smooth_validated(
+    raw: FloatArray,
+    masks: NDArray[np.bool_],
+    grid: OccupancyGrid,
+    targets: list[tuple[float, float]],
+) -> FloatArray:
+    """Strongest smoothing that stays collision-free (in space-time) and still hits all targets.
+
+    A smooth reference excites the attitude loop far less than the zig-zag of a grid path.
+    """
+    steps = masks.shape[0]
+    base = [min(float(np.hypot(*(raw - np.array(t)).T).min()), 1e9) for t in targets]
+    for window in SMOOTH_WINDOWS:
+        cand = _smooth(raw, window)
+        ok = True
+        for k, (x, y) in enumerate(cand):
+            col, row = grid.to_cell(float(x), float(y))
+            if masks[min(k, steps - 1), row, col]:
+                ok = False
+                break
+        if ok:
+            for t, b in zip(targets, base, strict=True):
+                if float(np.hypot(*(cand - np.array(t)).T).min()) > b + SMOOTH_TARGET_SLACK:
+                    ok = False
+                    break
+        if ok:
+            return cand
+    return _smooth(raw, SMOOTH_WINDOWS[-1])
+
+
 def _plan(level: Level, with_capsules: bool, margin: float) -> TimedPlan | None:
     an = analyze_level(level)
     grid = an.grid
@@ -222,16 +265,8 @@ def _plan(level: Level, with_capsules: bool, margin: float) -> TimedPlan | None:
             return None
         cells.extend(path[1:])
         k += len(path) - 1
-    pts = np.array([grid.to_world(c, r) for c, r in cells], dtype=np.float64)
-    if len(pts) > SMOOTH_WINDOW:
-        half = SMOOTH_WINDOW // 2
-        padded = np.concatenate([np.repeat(pts[:1], half, 0), pts, np.repeat(pts[-1:], half, 0)])
-        kernel = np.ones(SMOOTH_WINDOW) / SMOOTH_WINDOW
-        smooth = np.stack(
-            [np.convolve(padded[:, d], kernel, mode="valid") for d in range(2)], axis=1
-        )
-        smooth[0], smooth[-1] = pts[0], pts[-1]
-        pts = smooth
+    raw = np.array([grid.to_world(c, r) for c, r in cells], dtype=np.float64)
+    pts = _smooth_validated(raw, masks, grid, [t for _, t in sequence])
     return TimedPlan(dt=PLAN_DT, points=pts)
 
 
@@ -242,9 +277,19 @@ def plan_timed(level: Level) -> TimedPlan | None:
         return None
     if not analyze_level(level).solvable:
         return None
+    candidates: list[tuple[float, float, TimedPlan]] = []
     for margin in MARGINS:
         for with_capsules in (True, False):
             plan = _plan(level, with_capsules, margin)
             if plan is not None:
-                return plan
+                candidates.append((plan.duration, margin, plan))
+    if not candidates:
+        return None
+    # Fuel is the scarce resource (hovering costs ~5.3 units/s): keep the safest plan unless it
+    # is too long to fly on the available fuel, then fall back to the fastest one.
+    preferred = candidates[0][2]
+    if preferred.duration <= FUEL_LIMIT_S:
+        return preferred
+    fastest = min(candidates, key=lambda c: c[0])
+    return fastest[2]
     return None

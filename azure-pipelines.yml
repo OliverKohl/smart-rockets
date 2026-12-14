@@ -12,6 +12,10 @@ parameters:
     displayName: Run the full training pipeline (long) and publish its report
     type: boolean
     default: false
+  - name: trainingPool
+    displayName: Agent pool for the training stage ("Azure Pipelines" = Microsoft-hosted, otherwise a self-hosted pool such as the OpenShift pool)
+    type: string
+    default: Azure Pipelines
 
 variables:
   SDL_VIDEODRIVER: dummy
@@ -73,17 +77,22 @@ stages:
       - job: train
         displayName: train + evaluate + gates
         pool:
-          vmImage: ubuntu-latest
-        timeoutInMinutes: 180
+          ${{ if eq(parameters.trainingPool, 'Azure Pipelines') }}:
+            vmImage: ubuntu-latest
+          ${{ else }}:
+            name: ${{ parameters.trainingPool }}
+        timeoutInMinutes: 360
         steps:
-          - task: UsePythonVersion@0
-            inputs:
-              versionSpec: "3.14"
-          - script: |
-              python -m pip install --upgrade uv
+          # uv downloads the Python version from .python-version itself, so no tool cache is needed
+          - bash: |
+              python3 -m pip install --upgrade uv || python -m pip install --upgrade uv
               uv sync --frozen
             displayName: Install dependencies
-          - bash: ./run.sh pipeline --config configs/train_autopilot.toml --run-id ado-$(Build.BuildId)
+          # TRAIN_WORKERS is set on the self-hosted agent (see deploy/openshift/agent.yaml)
+          - bash: >-
+              ./run.sh pipeline --config configs/train_autopilot.toml
+              --set run.workers=${TRAIN_WORKERS:-$(nproc)}
+              --run-id ado-$(Build.BuildId)
             displayName: Pipeline (gates decide pass/fail; no promotion in CI)
           - task: PublishPipelineArtifact@1
             displayName: Publish run (report, metrics, checkpoint)

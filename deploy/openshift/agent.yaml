@@ -1,0 +1,75 @@
+# Image build + agent deployment for the self-hosted Azure DevOps pool.
+# Replace the two values in the ConfigMap, create the secret (see secret.template.yaml), then:
+#   oc apply -f deploy/openshift/agent.yaml
+#   oc start-build azp-agent --from-dir=deploy/agent --follow
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: azp-agent-config
+data:
+  AZP_URL: "https://dev.azure.com/<YOUR-ORGANISATION>"
+  AZP_POOL: "openshift-training"
+  TRAIN_WORKERS: "24"
+---
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: azp-agent
+---
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: azp-agent
+spec:
+  source:
+    type: Binary
+  strategy:
+    type: Docker
+    dockerStrategy: {}
+  output:
+    to:
+      kind: ImageStreamTag
+      name: azp-agent:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: azp-agent
+  annotations:
+    image.openshift.io/triggers: '[{"from":{"kind":"ImageStreamTag","name":"azp-agent:latest"},"fieldPath":"spec.template.spec.containers[?(@.name==\"agent\")].image"}]'
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: azp-agent
+  template:
+    metadata:
+      labels:
+        app: azp-agent
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: agent
+          image: azp-agent:latest
+          envFrom:
+            - configMapRef:
+                name: azp-agent-config
+            - secretRef:
+                name: azp-agent-token
+          resources:
+            # Adjust to the free capacity of the node (oc describe node). The VM has 32 cores in total,
+            # a part of them is used by OpenShift itself.
+            requests:
+              cpu: "16"
+              memory: 16Gi
+            limits:
+              cpu: "28"
+              memory: 48Gi
+          volumeMounts:
+            - name: work
+              mountPath: /azp/_work
+      volumes:
+        - name: work
+          emptyDir: {}
