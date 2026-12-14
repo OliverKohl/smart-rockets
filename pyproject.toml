@@ -6,7 +6,7 @@ readme = "README.md"
 authors = [
     { name = "Oliver Kohl", email = "inhaber@conteco.gmbh" }
 ]
-requires-python = ">=3.13"
+requires-python = ">=3.14"
 dependencies = [
     "numpy>=2.2",
     "polars>=1.30",
@@ -37,7 +37,7 @@ select = ["E", "F", "I", "B", "UP", "SIM", "NPY"]
 ignore = ["E501"]  # long f-strings and docstrings are formatted by ruff format only where possible
 
 [tool.mypy]
-python_version = "3.13"
+python_version = "3.14"
 strict = true
 ignore_missing_imports = true
 plugins = []
